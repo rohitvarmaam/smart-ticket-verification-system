@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Ticket System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="file"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .image-preview {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .image-preview img {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 50%;
+            border: 4px solid #667eea;
+            object-fit: cover;
+        }
+
+        .binary-hint {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-create {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-update {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-update:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .tickets-list {
+            margin-top: 40px;
+            border-top: 2px solid #e0e0e0;
+            padding-top: 30px;
+        }
+
+        .tickets-list h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .ticket-card {
+            background: #f9fafb;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .ticket-card img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #667eea;
+        }
+
+        .ticket-info {
+            flex: 1;
+        }
+
+        .ticket-info h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .ticket-info p {
+            color: #666;
+            font-size: 14px;
+            margin: 3px 0;
+        }
+
+        .ticket-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-verified {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+
+        .message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎫 Smart Ticket System</h1>
+            <p>Create and Manage Virtual Tickets</p>
+        </div>
+        
+        <div class="content">
+            <div id="message" class="message"></div>
+            
+            <form id="ticketForm">
+                <div class="form-group">
+                    <label for="image">Profile Photo</label>
+                    <input type="file" id="image" accept="image/*" required>
+                    <div class="image-preview" id="imagePreview"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" placeholder="Enter passenger name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="destination">Destination</label>
+                    <input type="text" id="destination" placeholder="e.g., Chennai" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="ticketId">Ticket ID (8-bit binary)</label>
+                    <input type="text" id="ticketId" placeholder="e.g., 10101010" pattern="[01]{8}" maxlength="8" required>
+                    <div class="binary-hint">Must be exactly 8 binary digits (0s and 1s)</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="otp">OTP (8-bit binary)</label>
+                    <input type="text" id="otp" placeholder="e.g., 11001100" pattern="[01]{8}" maxlength="8" required>
+                    <div class="binary-hint">Must be exactly 8 binary digits (0s and 1s)</div>
+                </div>
+
+                <div class="btn-container">
+                    <button type="submit" class="btn-create">Create New Ticket</button>
+                    <button type="button" class="btn-update" onclick="loadTickets()">Update Ticket List</button>
+                </div>
+            </form>
+
+            <div class="tickets-list">
+                <h2>All Tickets</h2>
+                <div id="ticketsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const imageInput = document.getElementById('image');
+        const imagePreview = document.getElementById('imagePreview');
+        const ticketForm = document.getElementById('ticketForm');
+        const messageDiv = document.getElementById('message');
+
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type} show`;
+            setTimeout(() => {
+                messageDiv.className = 'message';
+            }, 5000);
+        }
+
+        ticketForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const file = imageInput.files[0];
+            if (!file) {
+                showMessage('Please select an image', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const imageBase64 = e.target.result;
+
+                const ticketData = {
+                    name: document.getElementById('name').value,
+                    destination: document.getElementById('destination').value,
+                    ticket_id: document.getElementById('ticketId').value,
+                    otp: document.getElementById('otp').value,
+                    image: imageBase64
+                };
+
+                try {
+                    const response = await fetch('/api/tickets', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(ticketData)
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        showMessage('Ticket created successfully!', 'success');
+                        ticketForm.reset();
+                        imagePreview.innerHTML = '';
+                        loadTickets();
+                    } else {
+                        showMessage(result.error || 'Failed to create ticket', 'error');
+                    }
+                } catch (error) {
+                    showMessage('Error: ' + error.message, 'error');
+                }
+            };
+
+            reader.readAsDataURL(file);
+        });
+
+        async function loadTickets() {
+            try {
+                const response = await fetch('/api/tickets');
+                const tickets = await response.json();
+
+                const ticketsList = document.getElementById('ticketsList');
+                
+                if (tickets.length === 0) {
+                    ticketsList.innerHTML = '<p style="color: #666;">No tickets created yet</p>';
+                    return;
+                }
+
+                ticketsList.innerHTML = tickets.map(ticket => `
+                    <div class="ticket-card">
+                        <img src="data:image/jpeg;base64,${ticket.image}" alt="${ticket.name}">
+                        <div class="ticket-info">
+                            <h3>${ticket.name}</h3>
+                            <p><strong>Destination:</strong> ${ticket.destination}</p>
+                            <p><strong>Ticket ID:</strong> ${ticket.ticket_id}</p>
+                            <p><strong>OTP:</strong> ${ticket.otp}</p>
+                        </div>
+                        <span class="ticket-status ${ticket.verified ? 'status-verified' : 'status-active'}">
+                            ${ticket.verified ? 'Verified ✓' : 'Active'}
+                        </span>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading tickets:', error);
+            }
+        }
+
+        loadTickets();
+    </script>
+</body>
+</html>
